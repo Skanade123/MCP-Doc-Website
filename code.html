@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>THESUS MCP & Simba Companion | Standardizing Context for Smarter AI</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Geist:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+              "surface-bright": "#363a3c",
+              "primary-fixed": "#9cf0ff",
+              "surface-container-highest": "#313537",
+              "tertiary-fixed": "#e0e3e4",
+              "outline-variant": "#3b494c",
+              "on-secondary-fixed": "#001f24",
+              "tertiary-container": "#ced1d2",
+              "surface-container-lowest": "#0b0f10",
+              "on-secondary-fixed-variant": "#194d56",
+              "surface-tint": "#00daf3",
+              "on-primary": "#00363d",
+              "primary-fixed-dim": "#00daf3",
+              "glass-bg": "rgba(15, 23, 42, 0.5)",
+              "on-error": "#690005",
+              "secondary-container": "#194d56",
+              "surface-container": "#1d2022",
+              "outline-cyan": "rgba(195, 245, 255, 0.15)",
+              "on-surface-variant": "#bac9cc",
+              "on-tertiary": "#2d3132",
+              "surface-variant": "#313537",
+              "background": "#101416",
+              "on-tertiary-fixed": "#181c1d",
+              "primary-container": "#00e5ff",
+              "tertiary-fixed-dim": "#c4c7c8",
+              "on-error-container": "#ffdad6",
+              "primary": "#c3f5ff",
+              "secondary-fixed-dim": "#9ecfd8",
+              "surface-container-high": "#272b2c",
+              "on-secondary-container": "#8cbdc7",
+              "inverse-primary": "#006875",
+              "surface-dim": "#101416",
+              "on-secondary": "#00363d",
+              "secondary": "#9ecfd8",
+              "on-surface": "#e0e3e5",
+              "surface": "#101416",
+              "on-tertiary-fixed-variant": "#434748",
+              "on-primary-fixed-variant": "#004f58",
+              "inverse-on-surface": "#2d3133",
+              "on-primary-container": "#00626e",
+              "tertiary": "#eaedee",
+              "surface-container-low": "#181c1e",
+              "error": "#ffb4ab",
+              "on-background": "#e0e3e5",
+              "inverse-surface": "#e0e3e5",
+              "secondary-fixed": "#b9ebf5",
+              "terminal-green": "#4ade80",
+              "on-primary-fixed": "#001f24",
+              "outline": "#849396",
+              "error-container": "#93000a",
+              "on-tertiary-container": "#565a5b"
+            },
+            "borderRadius": {
+              "DEFAULT": "0.125rem",
+              "lg": "0.25rem",
+              "xl": "0.5rem",
+              "full": "0.75rem"
+            },
+            "spacing": {
+              "unit": "8px",
+              "container-max": "1280px",
+              "gutter": "24px",
+              "margin-desktop": "64px",
+              "margin-mobile": "20px"
+            },
+            "fontFamily": {
+              "body-lg": ["Inter"],
+              "body-md": ["Inter"],
+              "headline-md": ["Inter"],
+              "display-lg-mobile": ["Inter"],
+              "label-sm": ["Geist"],
+              "display-lg": ["Inter"],
+              "mono-code": ["Geist"]
+            },
+            "fontSize": {
+              "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+              "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+              "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+              "display-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+              "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+              "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+              "mono-code": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+        body {
+            background-color: #101416;
+            color: #e0e3e5;
+            -webkit-font-smoothing: antialiased;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(195, 245, 255, 0.1);
+            box-shadow: inset 0 1px 0 rgba(195, 245, 255, 0.05);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.15);
+        }
+        .glow-text-cyan {
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+        .terminal-header-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        /* Mobile menu toggle button animations */
+        #mobile-menu-toggle .hamburger-icon,
+        #mobile-menu-toggle .close-icon {
+            transform-origin: center;
+        }
+        #mobile-menu-toggle.menu-open .hamburger-icon {
+            transform: scale(0) rotate(90deg);
+            opacity: 0;
+        }
+        #mobile-menu-toggle.menu-open .close-icon {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+        }
+        
+        /* Architecture SVG styles */
+        .arch-node {
+            transition: all 0.3s ease;
+        }
+        .arch-node:hover {
+            filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.6));
+            transform: translateY(-2px);
+            cursor: pointer;
+        }
+        .pulse-line {
+            stroke-dasharray: 8;
+            animation: dash 15s linear infinite;
+        }
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -1000;
+            }
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md overflow-x-hidden">
+
+<!-- TopNavBar -->
+<header class="bg-glass-bg backdrop-blur-xl border-b border-outline-cyan shadow-sm docked full-width top-0 sticky z-50">
+    <nav class="flex items-center justify-between px-margin-mobile md:px-margin-desktop h-16 w-full max-w-container-max mx-auto">
+        <div class="flex items-center gap-3">
+            <span class="text-3xl">🦁</span>
+            <span class="font-headline-md text-headline-md font-bold text-primary tracking-tighter">THESUS <span class="text-xs text-primary-container font-mono border border-primary-container/30 px-1.5 py-0.5 rounded ml-1.5">SIMBA COMPANION</span></span>
+        </div>
+        <div class="hidden md:flex items-center gap-8" id="nav-links">
+            <button class="tab-link font-body-md text-body-md text-primary border-b-2 border-primary pb-1 transition-all duration-200" data-target="solution">Solution</button>
+            <button class="tab-link font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-200" data-target="architecture">Architecture</button>
+            <button class="tab-link font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-200" data-target="documentation">Documentation</button>
+            <button class="tab-link font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all duration-200" data-target="team">Team</button>
+        </div>
+        <div class="flex items-center gap-4 md:gap-6">
+            <button id="mobile-menu-toggle" class="md:hidden relative w-10 h-10 flex items-center justify-center rounded-sm hover:bg-surface-container-high transition-colors" aria-label="Toggle mobile menu">
+                <!-- Hamburger Icon -->
+                <svg class="hamburger-icon w-6 h-6 text-on-surface-variant absolute transition-all duration-300 transform scale-100 rotate-0 opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <!-- Close Icon -->
+                <svg class="close-icon w-6 h-6 text-on-surface-variant absolute transition-all duration-300 transform scale-0 -rotate-90 opacity-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+    </nav>
+</header>
+
+<!-- Mobile Drawer Menu -->
+<div id="mobile-drawer" class="fixed inset-0 top-16 z-40 bg-background/95 backdrop-blur-xl md:hidden transition-all duration-300 transform translate-x-full border-t border-outline-cyan">
+    <nav class="flex flex-col h-[calc(100vh-4rem)] p-margin-mobile gap-8 overflow-y-auto">
+        <div class="flex flex-col gap-6 mt-4" id="drawer-links">
+            <button class="drawer-link text-left font-headline-md text-headline-md text-primary border-b border-outline-variant pb-2 transition-colors duration-200" data-target="solution">Solution</button>
+            <button class="drawer-link text-left font-headline-md text-headline-md text-on-surface-variant hover:text-primary border-b border-outline-variant pb-2 transition-colors duration-200" data-target="architecture">Architecture</button>
+            <button class="drawer-link text-left font-headline-md text-headline-md text-on-surface-variant hover:text-primary border-b border-outline-variant pb-2 transition-colors duration-200" data-target="documentation">Documentation</button>
+            <button class="drawer-link text-left font-headline-md text-headline-md text-on-surface-variant hover:text-primary border-b border-outline-variant pb-2 transition-colors duration-200" data-target="team">Team</button>
+        </div>
+    </nav>
+</div>
+
+<main class="w-full">
+    
+    <!-- ================== SECTION: SOLUTION ================== -->
+    <div id="tab-solution" class="tab-pane">
+        <!-- Hero Section -->
+        <section class="relative min-h-[85vh] flex items-center pt-10 overflow-hidden">
+            <div class="absolute inset-0 z-0 opacity-30">
+                <div class="absolute inset-0 bg-gradient-to-r from-background via-transparent to-transparent z-10"></div>
+                <img alt="Network Background" class="w-full h-full object-cover object-right animate-pulse" src="https://lh3.googleusercontent.com/aida/AP1WRLuaDzF0vCIlF1hSjWkP3ez7l2TRtCrHwGHPaI8oLHaPdgsr-JlYPTKGT_rT_dSu9ELzTdrUsbyPCcndGEH1xi0HOGDA83KXD1afpF3C4xN6CjrLLhDH4TGK3q4J5Lnl2d8o-hwjf5G_aX5hHmriqU2CBETI2f3a6o4njY91373gfHe4YTqhCzzmxjVpK32YYBWuZacqdV53tlmyuRzhzPx3i2d9Xrvn_Hgcy31oDP5sGj8u2HwQzofOiBSo"/>
+            </div>
+            <div class="container max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop relative z-20">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-1 rounded-full mb-6">
+                        <span class="flex h-2 w-2 rounded-full bg-primary-container animate-ping"></span>
+                        <span class="font-label-sm text-label-sm text-primary tracking-widest">THESUS MULTI-SERVICE CONTEXT LAYER</span>
+                    </div>
+                    <h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-[60px] leading-none mb-6 text-on-surface font-extrabold tracking-tight">
+                        Standardizing Context <br/>with <span class="text-primary glow-text-cyan">THESUS MCP</span> & <span class="text-primary-container glow-text-cyan">Simba Mascot</span>
+                    </h1>
+                    <p class="font-body-lg text-body-lg text-on-surface-variant mb-8 max-w-2xl">
+                        An intelligent, lightweight desktop mascot widget powered by a multi-service Model Context Protocol (MCP) server. Standardizing data streaming, local triggers, and automation pipelines.
+                    </p>
+                    <div class="flex gap-4">
+                        <button class="bg-primary-container hover:bg-primary-container/80 text-on-primary font-bold px-6 py-3 rounded-lg transition-all glow-cyan" onclick="switchTab('architecture')">Explore Architecture</button>
+                        <button class="bg-glass-bg border border-outline-cyan hover:border-primary/50 text-on-surface font-semibold px-6 py-3 rounded-lg transition-all" onclick="switchTab('documentation')">View Documents</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Problem Section: The Context Paradox -->
+        <section class="py-16 md:py-24 bg-surface-container-lowest relative">
+            <div class="container max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+                <div class="flex flex-col md:flex-row items-center gap-10 md:gap-16">
+                    <div class="w-full md:w-1/2">
+                        <span class="font-label-sm text-label-sm text-primary uppercase mb-2 block">The Challenge</span>
+                        <h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-3xl font-bold mb-6 text-on-surface">The Context Paradox</h2>
+                        <div class="space-y-6 font-body-lg text-body-lg text-on-surface-variant">
+                            <p>
+                                Modern enterprise AI models have high cognitive reasoning power but remain blind to local system events, Gmail communication streams, corporate calendars, and real-time messaging updates.
+                            </p>
+                            <p>
+                                <strong>THESUS MCP Server</strong> overcomes this by bridging the gap between local applications, messaging protocols, and LLMs. Coupled with **Simba**, a proactive desktop assistant, context is fetched, analyzed, and highlighted in real-time.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 glass-panel p-6 md:p-8 rounded-xl border-outline-cyan relative overflow-hidden group">
+                        <div class="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 blur-[100px] group-hover:bg-primary/20 transition-all"></div>
+                        <div class="flex flex-col gap-6">
+                            <div class="flex justify-between items-end border-b border-outline-variant pb-4">
+                                <span class="font-label-sm text-label-sm text-on-surface-variant">Local Communication Sync</span>
+                                <span class="text-primary-container font-bold font-mono">Real-Time (5s Poll)</span>
+                            </div>
+                            <div class="flex justify-between items-end border-b border-outline-variant pb-4">
+                                <span class="font-label-sm text-label-sm text-on-surface-variant">SMS Gateway Dispatch</span>
+                                <span class="text-primary-container font-bold font-mono">&lt; 1.5s</span>
+                            </div>
+                            <div class="bg-primary/10 p-5 md:p-6 rounded-lg border border-primary/20">
+                                <span class="font-headline-md text-headline-md text-primary block mb-2">Simba Interactive Companion</span>
+                                <p class="font-body-md text-body-md text-on-surface-variant">A persistent desktop companion sprite that acts as the user's primary interface, reacting dynamically via canvas animations to local events.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bento Grid Features -->
+        <section class="py-16 md:py-24">
+            <div class="container max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop text-center mb-12 md:mb-16">
+                <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest block mb-2">CORE CAPABILITIES</span>
+                <h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-4xl font-bold mb-4">THESUS Integration Layers</h2>
+                <p class="text-on-surface-variant font-body-lg">Architected for real-time collaboration and context discovery.</p>
+            </div>
+            
+            <div class="container max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                
+                <!-- Feature 1: Interactive Simba Mascot -->
+                <div class="glass-panel p-6 md:p-8 rounded-xl group hover:border-primary/50 transition-all duration-300">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-primary/20">
+                        <span class="text-2xl">🦁</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md mb-3 text-primary">Simba Mascot Companion</h3>
+                    <p class="text-on-surface-variant font-body-md">An animated canvas-based desktop companion. Simba walks, jumps, sleeps, waves, and expresses emotions in response to notifications, wellness prompts, and chat updates.</p>
+                </div>
+
+                <!-- Feature 2: Screen Capture & Diagnosis -->
+                <div class="glass-panel p-6 md:p-8 rounded-xl group hover:border-primary/50 transition-all duration-300">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-primary/20">
+                        <span class="material-symbols-outlined text-primary">screenshot</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md mb-3 text-primary">Screen Capture & Analysis</h3>
+                    <p class="text-on-surface-variant font-body-md">Captures window screens natively on command to diagnose coding bugs, inspect errors, and explain interface items in real-time with visual context.</p>
+                </div>
+
+                <!-- Feature 3: Wellness Reminder Ticker -->
+                <div class="glass-panel p-6 md:p-8 rounded-xl group hover:border-primary/50 transition-all duration-300">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-primary/20">
+                        <span class="material-symbols-outlined text-primary">health_and_safety</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md mb-3 text-primary">Wellness Reminder Ticker</h3>
+                    <p class="text-on-surface-variant font-body-md">Schedules automatic notification tickers for drinking water, taking eye rests (20-20-20 rule), stretching, and taking break intervals to prevent fatigue.</p>
+                </div>
+
+                <!-- Feature 4: Real-Time Gmail Daemon -->
+                <div class="glass-panel p-6 md:p-8 rounded-xl group hover:border-primary/50 transition-all duration-300">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-primary/20">
+                        <span class="material-symbols-outlined text-primary">mail</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md mb-3 text-primary">Gmail Tracking Daemon</h3>
+                    <p class="text-on-surface-variant font-body-md">A persistent Python background daemon monitoring sender feeds with IMAP mailbox sync. Instantly notifies Simba on incoming messages without triggering connection blocks.</p>
+                </div>
+
+                <!-- Feature 5: Android SMS Gateway -->
+                <div class="glass-panel p-6 md:p-8 rounded-xl group hover:border-primary/50 transition-all duration-300">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-primary/20">
+                        <span class="material-symbols-outlined text-primary">sms_failed</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md mb-3 text-primary">Android Gateway Forwarder</h3>
+                    <p class="text-on-surface-variant font-body-md">If an email is detected from a tracked address and contains urgent keyword markers, the gateway dispatches a context briefing via SMS to +91 9356874880.</p>
+                </div>
+
+                <!-- Feature 6: Client Website Intelligence -->
+                <div class="glass-panel p-6 md:p-8 rounded-xl group hover:border-primary/50 transition-all duration-300">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-primary/20">
+                        <span class="material-symbols-outlined text-primary">language</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md mb-3 text-primary">Client Site Analyzer</h3>
+                    <p class="text-on-surface-variant font-body-md">Instantly scrapes and compiles pre-visit intelligence from client URLs, proposing Salesforce Cloud fit and Agentforce bots. The intelligence base is stored in a <strong>vector database</strong>.</p>
+                </div>
+
+                <!-- Feature 7: Microsoft Teams Integration -->
+                <div class="glass-panel p-6 md:p-8 rounded-xl group hover:border-primary/50 transition-all duration-300">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-primary/20">
+                        <span class="material-symbols-outlined text-primary">group</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md mb-3 text-primary">Teams MoM Generator</h3>
+                    <p class="text-on-surface-variant font-body-md">Connects to Microsoft Graph to retrieve recent meeting transcripts. Auto-summarizes agendas, discussions, and task details into structured, formatted content.</p>
+                </div>
+
+                <!-- Feature 8: Auto Docx Download -->
+                <div class="glass-panel p-6 md:p-8 rounded-xl group hover:border-primary/50 transition-all duration-300">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-primary/20">
+                        <span class="material-symbols-outlined text-primary">download_for_offline</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md mb-3 text-primary">Automatic MOM Exporter</h3>
+                    <p class="text-on-surface-variant font-body-md">Once meeting minutes are generated, the app automatically downloads and saves the pre-formatted Word document (.docx) directly into the user's local Downloads folder.</p>
+                </div>
+
+            </div>
+        </section>
+    </div>
+    
+    <!-- ================== SECTION: ARCHITECTURE ================== -->
+    <div id="tab-architecture" class="tab-pane hidden">
+        <section class="py-12 md:py-16">
+            <div class="container max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+                <div class="text-center mb-12">
+                    <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest block mb-2">SYSTEM FLOW</span>
+                    <h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-4xl font-bold mb-4">THESUS Architectural Blueprint</h2>
+                    <p class="text-on-surface-variant font-body-lg max-w-2xl mx-auto">
+                        A decoupled system architecture leveraging Node.js IPC, stateless REST protocols, a dedicated Python email daemon, and local gateway hardware.
+                    </p>
+                </div>
+
+                <!-- Interactive SVG Diagram Card -->
+                <div class="glass-panel rounded-xl p-4 md:p-8 border-outline-cyan mb-12 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-primary/5 to-transparent pointer-events-none"></div>
+                    
+                    <!-- Diagram container with overflow-x auto for mobile responsiveness -->
+                    <div class="w-full overflow-x-auto">
+                        <div class="min-w-[800px] aspect-[16/9] relative">
+                            <svg class="w-full h-full" viewBox="0 0 1000 562" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Connection Lines -->
+                                <!-- Renderer to Main -->
+                                <path d="M190 281 L290 281" stroke="#00e5ff" stroke-width="2.5" class="pulse-line" />
+                                <!-- Main to THESUS MCP -->
+                                <path d="M430 281 L530 281" stroke="#00e5ff" stroke-width="2.5" class="pulse-line" />
+                                
+                                <!-- THESUS to External Services -->
+                                <!-- THESUS to Gmail Daemon -->
+                                <path d="M600 240 C 600 150, 680 150, 720 150" stroke="#c3f5ff" stroke-width="2" stroke-dasharray="4" />
+                                <!-- THESUS to Teams -->
+                                <path d="M670 281 L750 281" stroke="#c3f5ff" stroke-width="2" stroke-dasharray="4" />
+                                <!-- THESUS to Gemini -->
+                                <path d="M600 322 C 600 410, 680 410, 720 410" stroke="#c3f5ff" stroke-width="2" stroke-dasharray="4" />
+                                
+                                <!-- Gmail Daemon to Android Gateway -->
+                                <path d="M860 150 L920 150" stroke="#00e5ff" stroke-width="2" class="pulse-line" />
+                                <!-- Gemini to Vector DB -->
+                                <path d="M860 410 L920 410" stroke="#00e5ff" stroke-width="2" class="pulse-line" />
+
+                                <!-- UI to Gemini (HTTPS Chat & Screen Analysis) -->
+                                <path d="M110 341 C 110 460, 680 460, 720 410" stroke="#00daf3" stroke-width="1.5" stroke-dasharray="3" />
+                                <text x="415" y="445" fill="#00daf3" font-family="Geist" font-size="10" text-anchor="middle">Direct HTTPS Chat & Screen Analysis</text>
+
+                                <!-- Nodes -->
+                                <!-- 1. Electron UI / Renderer -->
+                                <g class="arch-node">
+                                    <rect x="30" y="221" width="160" height="120" rx="10" fill="#181c1e" stroke="#00e5ff" stroke-width="1.5" />
+                                    <text x="110" y="252" fill="#e0e3e5" font-family="Inter" font-weight="600" font-size="14" text-anchor="middle">Electron UI</text>
+                                    <text x="110" y="270" fill="#bac9cc" font-family="Geist" font-size="10" text-anchor="middle">(Renderer Process)</text>
+                                    <text x="110" y="292" fill="#00e5ff" font-family="Inter" font-weight="bold" font-size="11" text-anchor="middle">🦁 Simba Mascot</text>
+                                    <text x="110" y="310" fill="#bac9cc" font-family="Geist" font-size="10" text-anchor="middle">Screen Capture & Analysis</text>
+                                    <text x="110" y="326" fill="#bac9cc" font-family="Geist" font-size="10" text-anchor="middle">Health/Wellness Scheduler</text>
+                                </g>
+
+                                <!-- 2. Electron Main Process -->
+                                <g class="arch-node">
+                                    <rect x="290" y="221" width="140" height="120" rx="10" fill="#181c1e" stroke="#00e5ff" stroke-width="1.5" />
+                                    <text x="360" y="252" fill="#e0e3e5" font-family="Inter" font-weight="600" font-size="14" text-anchor="middle">Electron Main</text>
+                                    <text x="360" y="270" fill="#bac9cc" font-family="Geist" font-size="10" text-anchor="middle">(Node.js Engine)</text>
+                                    <text x="360" y="292" fill="#bac9cc" font-family="Inter" font-size="10" text-anchor="middle">Screen Stream API</text>
+                                    <text x="360" y="308" fill="#bac9cc" font-family="Inter" font-size="10" text-anchor="middle">OS Notifications</text>
+                                    <text x="360" y="324" fill="#bac9cc" font-family="Inter" font-size="10" text-anchor="middle">Word MoM Writer</text>
+                                </g>
+
+                                <!-- 3. THESUS MCP Server -->
+                                <g class="arch-node">
+                                    <rect x="530" y="221" width="140" height="120" rx="10" fill="#181c1e" stroke="#00daf3" stroke-width="2" />
+                                    <text x="600" y="255" fill="#e0e3e5" font-family="Inter" font-weight="bold" font-size="15" text-anchor="middle">THESUS MCP</text>
+                                    <text x="600" y="275" fill="#00daf3" font-family="Geist" font-weight="bold" font-size="11" text-anchor="middle">Express Server</text>
+                                    <text x="600" y="298" fill="#bac9cc" font-family="Inter" font-size="10" text-anchor="middle">HTTP & JSON-RPC</text>
+                                    <text x="600" y="315" fill="#bac9cc" font-family="Inter" font-size="10" text-anchor="middle">Port 3001</text>
+                                </g>
+
+                                <!-- 4. Python Gmail Daemon (Subservice) -->
+                                <g class="arch-node">
+                                    <rect x="720" y="90" width="140" height="120" rx="8" fill="#1d2022" stroke="#bac9cc" stroke-width="1" />
+                                    <text x="790" y="125" fill="#e0e3e5" font-family="Inter" font-weight="600" font-size="13" text-anchor="middle">Gmail Daemon</text>
+                                    <text x="790" y="142" fill="#bac9cc" font-family="Geist" font-size="10" text-anchor="middle">(Python Subprocess)</text>
+                                    <text x="790" y="165" fill="#4ade80" font-family="Inter" font-size="11" text-anchor="middle">IMAP Persistent</text>
+                                    <text x="790" y="182" fill="#bac9cc" font-family="Inter" font-size="10" text-anchor="middle">SELECT INBOX Poll</text>
+                                </g>
+
+                                <!-- 5. Microsoft Teams / Graph API -->
+                                <g class="arch-node">
+                                    <rect x="750" y="236" width="140" height="90" rx="8" fill="#1d2022" stroke="#bac9cc" stroke-width="1" />
+                                    <text x="820" y="270" fill="#e0e3e5" font-family="Inter" font-weight="600" font-size="13" text-anchor="middle">Teams API</text>
+                                    <text x="820" y="288" fill="#bac9cc" font-family="Geist" font-size="10" text-anchor="middle">(Microsoft Graph)</text>
+                                    <text x="820" y="306" fill="#bac9cc" font-family="Inter" font-size="10" text-anchor="middle">Transcript Fetcher</text>
+                                </g>
+
+                                <!-- 6. Gemini LLM Engine -->
+                                <g class="arch-node">
+                                    <rect x="720" y="350" width="140" height="120" rx="8" fill="#1d2022" stroke="#bac9cc" stroke-width="1" />
+                                    <text x="790" y="385" fill="#e0e3e5" font-family="Inter" font-weight="600" font-size="13" text-anchor="middle">Gemini LLM</text>
+                                    <text x="790" y="402" fill="#bac9cc" font-family="Geist" font-size="10" text-anchor="middle">(1.5 Flash / Pro)</text>
+                                    <text x="790" y="425" fill="#00e5ff" font-family="Inter" font-size="11" text-anchor="middle">RAG Orchestrator</text>
+                                    <text x="790" y="442" fill="#bac9cc" font-family="Inter" font-size="10" text-anchor="middle">Structured Outputs</text>
+                                </g>
+
+                                <!-- 7. Android SMS Gateway -->
+                                <g class="arch-node">
+                                    <rect x="920" y="105" width="70" height="90" rx="6" fill="#181c1e" stroke="#00e5ff" stroke-width="1" />
+                                    <text x="955" y="140" fill="#e0e3e5" font-family="Inter" font-weight="bold" font-size="11" text-anchor="middle">SMS</text>
+                                    <text x="955" y="155" fill="#bac9cc" font-family="Geist" font-size="9" text-anchor="middle">Gateway</text>
+                                    <text x="955" y="172" fill="#00e5ff" font-family="Inter" font-size="9" text-anchor="middle">Device</text>
+                                </g>
+
+                                <!-- 8. Vector Database -->
+                                <g class="arch-node">
+                                    <rect x="920" y="365" width="70" height="90" rx="6" fill="#181c1e" stroke="#00e5ff" stroke-width="1" />
+                                    <text x="955" y="398" fill="#e0e3e5" font-family="Inter" font-weight="bold" font-size="11" text-anchor="middle">Vector</text>
+                                    <text x="955" y="415" fill="#bac9cc" font-family="Geist" font-size="9" text-anchor="middle">Database</text>
+                                    <text x="955" y="432" fill="#00e5ff" font-family="Inter" font-size="9" text-anchor="middle">RAG Core</text>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan">
+                        <span class="font-mono text-xs text-primary block mb-2">[IPC Core]</span>
+                        <h4 class="font-headline-md text-headline-md mb-2 text-on-surface text-base">Electron UI Bridge</h4>
+                        <p class="text-on-surface-variant text-xs">
+                            The frontend processes (Simba animations, user chat) run in an Electron Renderer container, communicating with Main via contextBridge to coordinate local actions.
+                        </p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan">
+                        <span class="font-mono text-xs text-primary block mb-2">[Vision Layer]</span>
+                        <h4 class="font-headline-md text-headline-md mb-2 text-on-surface text-base">Screen Analysis</h4>
+                        <p class="text-on-surface-variant text-xs">
+                            Takes screenshots of the active workspace window, passing them directly to Gemini's vision APIs to diagnose code errors and explain on-screen layouts.
+                        </p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan">
+                        <span class="font-mono text-xs text-primary block mb-2">[Health Engine]</span>
+                        <h4 class="font-headline-md text-headline-md mb-2 text-on-surface text-base">Wellness Scheduler</h4>
+                        <p class="text-on-surface-variant text-xs">
+                            Monitors active work duration with local timers to trigger posture correction guides, hydration breaks, stretch reminders, and rest alerts through Simba.
+                        </p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan">
+                        <span class="font-mono text-xs text-primary block mb-2">[Background Engine]</span>
+                        <h4 class="font-headline-md text-headline-md mb-2 text-on-surface text-base">Gmail Daemon</h4>
+                        <p class="text-on-surface-variant text-xs">
+                            Python subprocess running a SELECT loop against Gmail IMAP to pull updates in real-time, matching tracked senders without hitting rate connection limits.
+                        </p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan">
+                        <span class="font-mono text-xs text-primary block mb-2">[Knowledge Layer]</span>
+                        <h4 class="font-headline-md text-headline-md mb-2 text-on-surface text-base">Vector DB (RAG)</h4>
+                        <p class="text-on-surface-variant text-xs">
+                            Indexes client websites as embeddings in a Vector Database. Contextual queries fetch matching blocks to ground Gemini's Salesforce cloudfit reports.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- ================== SECTION: DOCUMENTATION ================== -->
+    <div id="tab-documentation" class="tab-pane hidden">
+        <section class="py-12 md:py-16">
+            <div class="container max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+                <div class="text-center mb-12">
+                    <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest block mb-2">TECHNICAL DOCUMENTATION</span>
+                    <h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-4xl font-bold mb-4">THESUS Reference Documents</h2>
+                    <p class="text-on-surface-variant font-body-lg max-w-2xl mx-auto">
+                        Review the formal engineering documents detailing Salesforce external server configurations and client data protection specifications.
+                    </p>
+                </div>
+
+                <!-- PDF Tab Switcher Card -->
+                <div class="glass-panel rounded-xl border-outline-cyan p-4 md:p-6 mb-8">
+                    <div class="flex flex-wrap gap-4 border-b border-outline-variant pb-4 mb-6">
+                        <button class="pdf-btn bg-primary-container text-on-primary font-semibold px-4 py-2 rounded transition-all" onclick="showPDF('doc-specs')">
+                            📄 Feature Specifications
+                        </button>
+                        <button class="pdf-btn bg-glass-bg border border-outline-cyan text-on-surface hover:border-primary/40 font-semibold px-4 py-2 rounded transition-all" onclick="showPDF('pdf-server')">
+                            📄 External Server Integration
+                        </button>
+                        <button class="pdf-btn bg-glass-bg border border-outline-cyan text-on-surface hover:border-primary/40 font-semibold px-4 py-2 rounded transition-all" onclick="showPDF('pdf-security')">
+                            📄 Salesforce Data Protection
+                        </button>
+                    </div>
+
+                    <!-- PDF Viewer Container -->
+                    <div class="w-full bg-surface-container-lowest rounded-lg p-2 relative">
+                        <!-- Doc Specs Frame -->
+                        <div id="doc-specs" class="pdf-pane">
+                            <h3 class="font-headline-md text-sm font-semibold text-primary mb-3">Document: THESUS_Feature_Technical_Specs.pdf</h3>
+                            <div class="w-full aspect-[4/3] min-h-[500px]">
+                                <iframe class="w-full h-full rounded border border-outline-variant" src="./THESUS_Feature_Technical_Specs.pdf"></iframe>
+                            </div>
+                        </div>
+
+                        <!-- PDF 1 Frame -->
+                        <div id="pdf-server" class="pdf-pane hidden">
+                            <h3 class="font-headline-md text-sm font-semibold text-primary mb-3">Document: Thesus_MCP_External_Server_Salesforce.pdf</h3>
+                            <div class="w-full aspect-[4/3] min-h-[500px]">
+                                <iframe class="w-full h-full rounded border border-outline-variant" src="./Thesus_MCP_External_Server_Salesforce (2).pdf"></iframe>
+                            </div>
+                        </div>
+
+                        <!-- PDF 2 Frame -->
+                        <div id="pdf-security" class="pdf-pane hidden">
+                            <h3 class="font-headline-md text-sm font-semibold text-primary mb-3">Document: Thesus_Salesforce_Data_Protection.pdf</h3>
+                            <div class="w-full aspect-[4/3] min-h-[500px]">
+                                <!-- Literal filename containing the NBSP space -->
+                                <iframe class="w-full h-full rounded border border-outline-variant" src="./Thesus_Salesforce_Data_Protection (1).pdf"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- ================== SECTION: TEAM ================== -->
+    <div id="tab-team" class="tab-pane hidden">
+        <section class="py-12 md:py-16">
+            <div class="container max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+                <div class="text-center mb-16">
+                    <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest block mb-2">CONTRIBUTORS</span>
+                    <h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-4xl font-bold mb-4">Team T H E S U S</h2>
+                    <p class="text-on-surface-variant font-body-lg max-w-2xl mx-auto">
+                        The engineers, architects, and designers behind the THESUS core context protocol and Simba mascot engine.
+                    </p>
+                </div>
+
+                <!-- Team Group Photo -->
+                <div class="max-w-4xl mx-auto mb-16 rounded-2xl overflow-hidden border border-outline-cyan/30 shadow-2xl glass-panel p-2">
+                    <img src="./team_photo.png" alt="Team T H E S U S" class="w-full h-auto rounded-xl object-cover hover:scale-[1.01] transition-transform duration-500" />
+                </div>
+
+                <!-- Leader Showcase Card -->
+                <div class="max-w-xl mx-auto glass-panel p-8 rounded-xl border border-primary/40 relative overflow-hidden mb-12 text-center group">
+                    <div class="absolute -left-16 -top-16 w-48 h-48 bg-primary/15 blur-[80px] group-hover:bg-primary/25 transition-all"></div>
+                    <div class="w-20 h-20 bg-primary/20 border border-primary/50 rounded-full flex items-center justify-center mx-auto mb-4 glow-cyan">
+                        <span class="text-3xl">👑</span>
+                    </div>
+                    <span class="font-mono text-xs text-primary border border-primary/30 px-2 py-0.5 rounded-full uppercase tracking-wider mb-2 inline-block">Team Leader</span>
+                    <h3 class="text-2xl font-bold text-on-surface mb-2">Shounak Kanade</h3>
+                    <p class="text-on-surface-variant text-sm max-w-md mx-auto">
+                        Lead coordinator and developer for Team T H E S U S.
+                    </p>
+                </div>
+
+                <!-- Members Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    
+                    <!-- Member 1 -->
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan hover:border-primary/40 transition-all duration-300">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <span class="text-lg">👥</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-on-surface mb-1">Vaibhav</h4>
+                        <p class="text-on-surface-variant text-sm">
+                            Core member of Team T H E S U S.
+                        </p>
+                    </div>
+
+                    <!-- Member 2 -->
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan hover:border-primary/40 transition-all duration-300">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <span class="text-lg">👥</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-on-surface mb-1">Pranamya</h4>
+                        <p class="text-on-surface-variant text-sm">
+                            Core member of Team T H E S U S.
+                        </p>
+                    </div>
+
+                    <!-- Member 3 -->
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan hover:border-primary/40 transition-all duration-300">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <span class="text-lg">👥</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-on-surface mb-1">Tejswini</h4>
+                        <p class="text-on-surface-variant text-sm">
+                            Core member of Team T H E S U S.
+                        </p>
+                    </div>
+
+                    <!-- Member 4 -->
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan hover:border-primary/40 transition-all duration-300">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <span class="text-lg">👥</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-on-surface mb-1">Snehal</h4>
+                        <p class="text-on-surface-variant text-sm">
+                            Core member of Team T H E S U S.
+                        </p>
+                    </div>
+
+                    <!-- Member 5 -->
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan hover:border-primary/40 transition-all duration-300">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <span class="text-lg">👥</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-on-surface mb-1">Harshada</h4>
+                        <p class="text-on-surface-variant text-sm">
+                            Core member of Team T H E S U S.
+                        </p>
+                    </div>
+
+                    <!-- Member 6 -->
+                    <div class="glass-panel p-6 rounded-xl border-outline-cyan hover:border-primary/40 transition-all duration-300">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <span class="text-lg">👥</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-on-surface mb-1">Pratik</h4>
+                        <p class="text-on-surface-variant text-sm">
+                            Core member of Team T H E S U S.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </div>
+
+</main>
+
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant mt-20">
+    <div class="flex flex-col md:flex-row justify-between items-center py-gutter px-margin-mobile md:px-margin-desktop w-full max-w-container-max mx-auto">
+        <div class="flex items-center gap-3 mb-6 md:mb-0">
+            <span class="text-2xl">🦁</span>
+            <span class="font-headline-md text-headline-md text-primary font-bold">THESUS / Simba</span>
+        </div>
+        <div class="flex flex-wrap justify-center gap-6 md:gap-8 mb-6 md:mb-0">
+            <button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" onclick="switchTab('solution')">Solution</button>
+            <button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" onclick="switchTab('architecture')">Architecture</button>
+            <button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" onclick="switchTab('documentation')">Documentation</button>
+            <button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" onclick="switchTab('team')">Team</button>
+        </div>
+        <p class="font-label-sm text-label-sm text-primary-fixed-dim text-center md:text-right">
+            © 2026 Team T H E S U S. Hosted on GitHub. All rights reserved.
+        </p>
+    </div>
+</footer>
+
+<script>
+    // Tab switching engine
+    function switchTab(tabId) {
+        // Hide all panes
+        document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.add('hidden'));
+        
+        // Show selected pane
+        const activePane = document.getElementById('tab-' + tabId);
+        if (activePane) activePane.classList.remove('hidden');
+
+        // Update nav links styling
+        document.querySelectorAll('.tab-link').forEach(link => {
+            if (link.getAttribute('data-target') === tabId) {
+                link.classList.remove('text-on-surface-variant');
+                link.classList.add('text-primary', 'border-b-2', 'border-primary');
+            } else {
+                link.classList.add('text-on-surface-variant');
+                link.classList.remove('text-primary', 'border-b-2', 'border-primary');
+            }
+        });
+
+        // Update drawer links styling
+        document.querySelectorAll('.drawer-link').forEach(link => {
+            if (link.getAttribute('data-target') === tabId) {
+                link.classList.remove('text-on-surface-variant');
+                link.classList.add('text-primary');
+            } else {
+                link.classList.add('text-on-surface-variant');
+                link.classList.remove('text-primary');
+            }
+        });
+
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Connect trigger click to links
+    document.querySelectorAll('.tab-link, .drawer-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+            const target = link.getAttribute('data-target');
+            switchTab(target);
+        });
+    });
+
+    // Mobile Menu Drawer Logic
+    const menuToggle = document.getElementById('mobile-menu-toggle');
+    const mobileDrawer = document.getElementById('mobile-drawer');
+
+    if (menuToggle && mobileDrawer) {
+        menuToggle.addEventListener('click', () => {
+            const isOpen = mobileDrawer.classList.contains('translate-x-0');
+            if (isOpen) {
+                mobileDrawer.classList.remove('translate-x-0');
+                mobileDrawer.classList.add('translate-x-full');
+                menuToggle.classList.remove('menu-open');
+                document.body.classList.remove('overflow-hidden');
+            } else {
+                mobileDrawer.classList.remove('translate-x-full');
+                mobileDrawer.classList.add('translate-x-0');
+                menuToggle.classList.add('menu-open');
+                document.body.classList.add('overflow-hidden');
+            }
+        });
+
+        // Close menu when clicking a drawer link
+        mobileDrawer.querySelectorAll('.drawer-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileDrawer.classList.remove('translate-x-0');
+                mobileDrawer.classList.add('translate-x-full');
+                menuToggle.classList.remove('menu-open');
+                document.body.classList.remove('overflow-hidden');
+            });
+        });
+    }
+
+    // Document PDF/Specs selector logic
+    function showPDF(pdfId) {
+        document.querySelectorAll('.pdf-pane').forEach(pane => pane.classList.add('hidden'));
+        const activePane = document.getElementById(pdfId);
+        if (activePane) activePane.classList.remove('hidden');
+
+        // Update button states
+        document.querySelectorAll('.pdf-btn').forEach(btn => {
+            if (btn.outerHTML.includes(pdfId)) {
+                btn.className = "pdf-btn bg-primary-container text-on-primary font-semibold px-4 py-2 rounded transition-all";
+            } else {
+                btn.className = "pdf-btn bg-glass-bg border border-outline-cyan text-on-surface hover:border-primary/40 font-semibold px-4 py-2 rounded transition-all";
+            }
+        });
+    }
+</script>
+</body>
+</html>
